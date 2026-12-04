@@ -322,4 +322,30 @@ final class SettingsTest extends TestCase {
 		$this->assertSame( [], $asked );
 		$this->assertStringNotContainsString( 'new', $this->said() );
 	}
+
+	public function test_a_sentence_can_say_a_list_in_several_lines(): void {
+		$this->sign_in( 1 );
+
+		$written = $this->watcher(
+			[
+				'sentences' => static function ( string $key, $old, $current, string $was, string $now ): ?array {
+					return 'rows' === $key ? [ 'First change', '', "Second change ({$was}{$now})" ] : null;
+				},
+			]
+		)->changed(
+			[ 'rows' => [ [ 'id' => 'a' ] ] ],
+			[ 'rows' => [ [ 'id' => 'b' ] ] ]
+		);
+
+		$this->assertSame( 2, $written );
+		$this->assertSame( "First change\nSecond change ()", $this->said() );
+	}
+
+	public function test_a_list_with_no_sentence_is_said_by_name(): void {
+		$this->sign_in( 1 );
+
+		$this->watcher()->changed( [ 'rows' => [ [ 'id' => 'a' ] ] ], [ 'rows' => [ [ 'id' => 'b' ] ] ] );
+
+		$this->assertSame( 'Changed Rows', $this->said() );
+	}
 }

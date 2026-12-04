@@ -44,10 +44,12 @@ use SugarCommerce\Activity\Log;
  *   name, or `( string $key, string $value ): ?string`, null to say the
  *   value as it is;
  * - `sentences`: `( string $key, mixed $old, mixed $current, string $was,
- *   string $now ): ?string`, a sentence of a setting's own ("Turned off
- *   the Sale badge"), handed both values and both as they would be said;
- *   null for the usual one, '' to write nothing (a value that only moved
- *   from unset to its default);
+ *   string $now ): string|array|null`, a setting's own line ("Turned off
+ *   the Sale badge"), or lines, one entry each -- a list of rows saying
+ *   what changed in each -- handed both values and both as they would be
+ *   said ('' for a value too big for a line); null for the usual one, ''
+ *   or none to write nothing (a value that only moved from unset to its
+ *   default). Never asked about a secret;
  * - `secrets`: settings that are secrets whatever they are called;
  * - `secret_pattern`: what a secret's name looks like;
  * - `sealed`: `( mixed $value ): bool`, whether a value is one stored
@@ -141,18 +143,14 @@ final class Settings {
 				continue;
 			}
 
-			$sentence = $this->describe( $key, $old, $current );
-
-			if ( '' === $sentence ) {
-				continue;
+			foreach ( $this->describe( $key, $old, $current ) as $sentence ) {
+				$written += (int) ( $this->log->record(
+					(string) ( $this->config['type'] ?? 'settings_changed' ),
+					(string) ( $this->config['object_type'] ?? 'settings' ),
+					0,
+					$sentence
+				) > 0 );
 			}
-
-			$written += (int) ( $this->log->record(
-				(string) ( $this->config['type'] ?? 'settings_changed' ),
-				(string) ( $this->config['object_type'] ?? 'settings' ),
-				0,
-				$sentence
-			) > 0 );
 		}
 
 		return $written;
@@ -204,33 +202,43 @@ final class Settings {
 	 * @param mixed  $old What it was.
 	 * @param mixed  $current What it is.
 	 *
-	 * @return string
+	 * @return array<int, string> Its lines; none to write nothing.
 	 * @since 1.0.0
 	 */
-	private function describe( string $key, mixed $old, mixed $current ): string {
+	private function describe( string $key, mixed $old, mixed $current ): array {
 		$label = $this->label( $key );
 
-		if ( $this->secret( $key, $old ) || $this->secret( $key, $current ) || ! self::sayable( $old ) || ! self::sayable( $current ) ) {
-			return sprintf( $this->log->word( 'setting_named' ), $label );
+		if ( $this->secret( $key, $old ) || $this->secret( $key, $current ) ) {
+			return [ sprintf( $this->log->word( 'setting_named' ), $label ) ];
 		}
 
+		$sayable = self::sayable( $old ) && self::sayable( $current );
+
 		// A choice is said by its name, even one stored as 0 or 1.
-		$named  = null !== $this->value_name( $key, $old ) || null !== $this->value_name( $key, $current );
-		$on_off = ! $named && self::is_switch( $old ) && self::is_switch( $current );
-		$was    = $this->say( $old, $on_off, $key );
-		$now    = $this->say( $current, $on_off, $key );
+		$named  = $sayable && ( null !== $this->value_name( $key, $old ) || null !== $this->value_name( $key, $current ) );
+		$on_off = $sayable && ! $named && self::is_switch( $old ) && self::is_switch( $current );
+		$was    = $sayable ? $this->say( $old, $on_off, $key ) : '';
+		$now    = $sayable ? $this->say( $current, $on_off, $key ) : '';
 		$own    = $this->config['sentences'] ?? null;
 
+		// The plugin's own line, or lines -- a list of rows says what
+		// changed in each -- first, so a value too big for a line can
+		// still be said in parts.
 		if ( is_callable( $own ) ) {
-			$sentence = $own( $key, $old, $current, $was, $now );
+			$sentences = $own( $key, $old, $current, $was, $now );
 
-			if ( null !== $sentence ) {
-				return (string) $sentence;
+			if ( null !== $sentences ) {
+				return array_values( array_filter( array_map( 'strval', (array) $sentences ), static fn( string $line ): bool => '' !== trim( $line ) ) );
 			}
 		}
 
-		return sprintf( $this->log->word( 'setting_changed' ), $label, $was, $now );
+		if ( ! $sayable ) {
+			return [ sprintf( $this->log->word( 'setting_named' ), $label ) ];
+		}
+
+		return [ sprintf( $this->log->word( 'setting_changed' ), $label, $was, $now ) ];
 	}
+
 
 	/**
 	 * What a setting's value is called, when the plugin names it: a

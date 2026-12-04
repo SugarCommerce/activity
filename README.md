@@ -213,9 +213,11 @@ by the fields named; one not named, its secret, is never compared or said.
 
 A choice is said by its name when `values` gives one ("from “Grid” to
 “List”", not `grid`), even one stored as 0 or 1. `sentences` writes a
-setting's own line ("Turned off the Sale badge"), handed the two values and
-the two as they would be said; null keeps the usual "Changed … from … to …",
-and '' writes nothing. A secret never reaches it.
+setting's own line ("Turned off the Sale badge"), or several, an entry each
+-- a list of rows saying what changed in each -- handed the two values and
+the two as they would be said ('' for one too big for a line); null keeps
+the usual "Changed … from … to …", and '' or none writes nothing. A secret
+never reaches it.
 
 ## A table's writes
 

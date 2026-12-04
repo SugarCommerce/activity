@@ -221,4 +221,105 @@ final class SettingsTest extends TestCase {
 
 		$this->assertSame( 'Réglage Api key modifié', $this->said() );
 	}
+
+	public function test_a_choice_is_said_by_its_name(): void {
+		$this->sign_in( 1 );
+
+		$this->watcher(
+			[
+				'values' => [
+					'sale_show' => [
+						'saving' => 'Sale −25%',
+						'word'   => 'Sale',
+					],
+					'per'       => [
+						'1' => 'One',
+						'2' => 'Two',
+					],
+				],
+			]
+		)->changed(
+			[
+				'sale_show' => 'saving',
+				'per'       => '1',
+				'other'     => 'a',
+			],
+			[
+				'sale_show' => 'word',
+				'per'       => '0',
+				'other'     => 'b',
+			]
+		);
+
+		$said = $this->said();
+
+		$this->assertStringContainsString( 'Changed Sale show from “Sale −25%” to “Sale”', $said );
+		// A choice stored as 1 or 0 is still a choice, not a switch.
+		$this->assertStringContainsString( 'Changed Per from “One” to “0”', $said );
+		$this->assertStringContainsString( 'Changed Other from “a” to “b”', $said );
+	}
+
+	public function test_value_names_can_be_a_callable(): void {
+		$this->sign_in( 1 );
+
+		$this->watcher( [ 'values' => static fn( string $key, string $value ): ?string => 'size' === $key ? strtoupper( $value ) : null ] )
+			->changed( [ 'size' => 's' ], [ 'size' => 'm' ] );
+
+		$this->assertSame( 'Changed Size from “S” to “M”', $this->said() );
+	}
+
+	public function test_a_setting_can_have_a_sentence_of_its_own(): void {
+		$this->sign_in( 1 );
+
+		$watcher = $this->watcher(
+			[
+				'values'    => [ 'mode' => [ 'a' => 'Alpha' ] ],
+				'sentences' => static function ( string $key, $old, $current, string $was, string $now ): ?string {
+					if ( 'quiet' === $key ) {
+						return '';
+					}
+
+					return 'mode' === $key ? "Mode went {$was} -> {$now} ({$old}, {$current})" : null;
+				},
+			]
+		);
+
+		$this->assertSame(
+			2,
+			$watcher->changed(
+				[
+					'mode'  => 'a',
+					'quiet' => 'x',
+					'name'  => 'A',
+				],
+				[
+					'mode'  => 'b',
+					'quiet' => 'y',
+					'name'  => 'B',
+				]
+			)
+		);
+		$this->assertStringContainsString( 'Mode went “Alpha” -> “b” (a, b)', $this->said() );
+		$this->assertStringContainsString( 'Changed Name from “A” to “B”', $this->said() );
+		$this->assertStringNotContainsString( 'Quiet', $this->said() );
+	}
+
+	public function test_a_secret_is_never_handed_to_a_sentence(): void {
+		$this->sign_in( 1 );
+
+		$asked = [];
+
+		$this->watcher(
+			[
+				'sentences' => static function ( string $key ) use ( &$asked ): ?string {
+					$asked[] = $key;
+
+					return null;
+				},
+			]
+		)->changed( [ 'api_key' => 'old' ], [ 'api_key' => 'new' ] );
+
+		$this->assertSame( [], $asked );
+		$this->assertStringNotContainsString( 'new', $this->said() );
+	}
 }

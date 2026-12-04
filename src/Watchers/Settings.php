@@ -39,6 +39,15 @@ use SugarCommerce\Activity\Log;
  * - `object_type`: what the entries are about; `settings`;
  * - `labels`: a setting's label, by key, or `( string $key ): string`;
  *   the trail's label() for the rest;
+ * - `values`: what a setting's values are called -- a choice's label,
+ *   not what is stored ("Sale −25%", not `saving`): by setting, value =>
+ *   name, or `( string $key, string $value ): ?string`, null to say the
+ *   value as it is;
+ * - `sentences`: `( string $key, mixed $old, mixed $current, string $was,
+ *   string $now ): ?string`, a sentence of a setting's own ("Turned off
+ *   the Sale badge"), handed both values and both as they would be said;
+ *   null for the usual one, '' to write nothing (a value that only moved
+ *   from unset to its default);
  * - `secrets`: settings that are secrets whatever they are called;
  * - `secret_pattern`: what a secret's name looks like;
  * - `sealed`: `( mixed $value ): bool`, whether a value is one stored
@@ -132,11 +141,17 @@ final class Settings {
 				continue;
 			}
 
+			$sentence = $this->describe( $key, $old, $current );
+
+			if ( '' === $sentence ) {
+				continue;
+			}
+
 			$written += (int) ( $this->log->record(
 				(string) ( $this->config['type'] ?? 'settings_changed' ),
 				(string) ( $this->config['object_type'] ?? 'settings' ),
 				0,
-				$this->describe( $key, $old, $current )
+				$sentence
 			) > 0 );
 		}
 
@@ -199,9 +214,46 @@ final class Settings {
 			return sprintf( $this->log->word( 'setting_named' ), $label );
 		}
 
-		$on_off = self::is_switch( $old ) && self::is_switch( $current );
+		// A choice is said by its name, even one stored as 0 or 1.
+		$named  = null !== $this->value_name( $key, $old ) || null !== $this->value_name( $key, $current );
+		$on_off = ! $named && self::is_switch( $old ) && self::is_switch( $current );
+		$was    = $this->say( $old, $on_off, $key );
+		$now    = $this->say( $current, $on_off, $key );
+		$own    = $this->config['sentences'] ?? null;
 
-		return sprintf( $this->log->word( 'setting_changed' ), $label, $this->say( $old, $on_off ), $this->say( $current, $on_off ) );
+		if ( is_callable( $own ) ) {
+			$sentence = $own( $key, $old, $current, $was, $now );
+
+			if ( null !== $sentence ) {
+				return (string) $sentence;
+			}
+		}
+
+		return sprintf( $this->log->word( 'setting_changed' ), $label, $was, $now );
+	}
+
+	/**
+	 * What a setting's value is called, when the plugin names it: a
+	 * choice's label.
+	 *
+	 * @param string $key   The setting.
+	 * @param mixed  $value The value.
+	 *
+	 * @return string|null Null to say the value as it is.
+	 * @since 1.0.0
+	 */
+	public function value_name( string $key, mixed $value ): ?string {
+		if ( null === $value || ! is_scalar( $value ) || '' === (string) $value ) {
+			return null;
+		}
+
+		$values = $this->config['values'] ?? [];
+		$value  = self::norm( $value );
+		$name   = is_callable( $values )
+			? $values( $key, $value )
+			: ( ( (array) ( ( (array) $values )[ $key ] ?? [] ) )[ $value ] ?? null );
+
+		return null === $name || '' === trim( (string) $name ) ? null : trim( (string) $name );
 	}
 
 	/**
@@ -342,18 +394,19 @@ final class Settings {
 	/**
 	 * A value, as a sentence says it.
 	 *
-	 * @param mixed $value  The value.
-	 * @param bool  $on_off Whether it is on or off.
+	 * @param mixed  $value  The value.
+	 * @param bool   $on_off Whether it is on or off.
+	 * @param string $key    The setting, whose value names are used.
 	 *
 	 * @return string
 	 * @since 1.0.0
 	 */
-	private function say( mixed $value, bool $on_off ): string {
+	private function say( mixed $value, bool $on_off, string $key = '' ): string {
 		if ( $on_off ) {
 			return ! empty( $value ) ? $this->log->word( 'on' ) : $this->log->word( 'off' );
 		}
 
-		$value = trim( (string) $value );
+		$value = trim( (string) ( ( '' !== $key ? $this->value_name( $key, $value ) : null ) ?? self::norm( $value ) ) );
 
 		return '' === $value ? $this->log->word( 'none' ) : '“' . $value . '”';
 	}

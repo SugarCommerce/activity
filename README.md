@@ -184,6 +184,8 @@ use SugarCommerce\Activity\Watchers\Settings;
 ( new Settings( $log, [
 	'option' => 'myplugin_settings',
 	'labels' => 'myplugin_setting_label',          // or an array by key
+	'values' => [ 'layout' => [ 'grid' => __( 'Grid', 'myplugin' ) ] ], // or fn( $key, $value ): ?string
+	'sentences' => 'myplugin_setting_sentence',    // fn( $key, $old, $new, $was, $now ): ?string
 	'sealed' => fn( $value ): bool => is_string( $value ) && str_starts_with( $value, 'enc:' ),
 	'skip'   => [ MyKeys::class, 'resealing' ],
 	'lists'  => [
@@ -208,6 +210,12 @@ its name matches `secret_pattern` (`secret`, `password`, `token`, `_key`,
 `api_key`), it is in `secrets`, or a value of it is `sealed` -- is said by
 name only, through `{context}_activity_secret_setting`. A list's row is said
 by the fields named; one not named, its secret, is never compared or said.
+
+A choice is said by its name when `values` gives one ("from “Grid” to
+“List”", not `grid`), even one stored as 0 or 1. `sentences` writes a
+setting's own line ("Turned off the Sale badge"), handed the two values and
+the two as they would be said; null keeps the usual "Changed … from … to …",
+and '' writes nothing. A secret never reaches it.
 
 ## A table's writes
 

@@ -276,7 +276,7 @@ listeners of your own on the same writes.
 ## Requirements
 
 * PHP 8.3 or later
-* WordPress 7.1 or later
+* WordPress 7.2 or later
 * [sugarcommerce/data](https://github.com/sugarcommerce/data), for `Retention`
 
 ## License

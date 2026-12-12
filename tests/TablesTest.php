@@ -228,7 +228,10 @@ final class TablesTest extends TestCase {
 
 	public function test_the_default_getter_is_the_plugins_function(): void {
 		$this->sign_in( 2 );
-		$watcher = new Tables( $this->log, [ 'prefix' => 'activitytest', 'tables' => [ 'thing' => [] ] ] );
+		$watcher = new Tables( $this->log, [
+			'prefix' => 'activitytest',
+			'tables' => [ 'thing' => [] ],
+		] );
 
 		$watcher->remember( 'thing', 3, 'edited' );
 		$this->assertSame( 'Thing three', $watcher->forget( 'thing', 3 )['name'] );
@@ -242,4 +245,3 @@ final class TablesTest extends TestCase {
 		$this->assertFalse( Tables::same( 0, '' ) );
 	}
 }
-

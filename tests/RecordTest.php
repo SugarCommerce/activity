@@ -74,7 +74,10 @@ final class RecordTest extends TestCase {
 	}
 
 	public function test_stamp_gives_an_entry_written_elsewhere_its_via(): void {
-		$this->assertSame( [ 'type' => 'x', 'via' => 'system' ], $this->log->stamp( [ 'type' => 'x' ] ) );
+		$this->assertSame( [
+			'type' => 'x',
+			'via' => 'system',
+		], $this->log->stamp( [ 'type' => 'x' ] ) );
 		$this->assertSame( [ 'via' => 'cli' ], $this->log->stamp( [ 'via' => 'cli' ] ) );
 		$this->assertSame( [], $this->log->stamp( [] ) );
 	}

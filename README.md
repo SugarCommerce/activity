@@ -130,6 +130,9 @@ next. A key that is no signal is a closure asked in its turn:
 | `via()->current()` | the way in now: what `run()` said, or what the request is through `{context}_activity_via` |
 | `via()->run( $via, $work )` | do the work as coming through `$via`; nested, and undone when the work throws |
 | `via()->clean( $via )` | a key of `vias`, or `fallback` |
+| `method()->listen()` | watch `authenticate` for a password, to say how a sign-in was made |
+| `method()->current( $user )` | how the sign-in being recorded was made: `password` when one came through, else what `{context}_activity_method` says (a passkey plugin says `passkey`) |
+| `method()->label( $method )` | its words, from `methods` (Password, Passkey, Recovery code by default) |
 | `via()->all()` | the ways in and their labels, through `{context}_activity_vias` |
 | `via()->listen()` | hook the REST route being answered and Action Scheduler's jobs |
 | `via()->reset()` | forget the request's state, between tests |

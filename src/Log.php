@@ -33,12 +33,14 @@ use SugarCommerce\Text\Text;
  *   a string default makes that key one;
  * - `max_type`: the longest key a type may have; 0 for any;
  * - `vias`, `detect`, `signals`, `fallback`, `pages`: see Via;
+ * - `methods`: see Method;
  * - `days`, `paused`, `batch`, `limit`, `budget`, `job`, `clock`: see
  *   Retention;
  * - `label`: `( string $key ): string`, a label from a key; Text::humanize();
  * - `words`: sentences by key, over Words::defaults();
  * - `hooks`: a name of the plugin's own for any hook, by key -- `types`,
- *   `vias`, `via`, `retention_days`, `secret_setting` -- or '' for none.
+ *   `vias`, `via`, `methods`, `method`, `retention_days`, `secret_setting`
+ *   -- or '' for none.
  *   Each is `{context}_activity_{key}` unless it says.
  *
  * @since 1.0.0
@@ -58,6 +60,12 @@ final class Log {
 	 * @var Via|null
 	 */
 	private ?Via $via = null;
+
+	/**
+	 * How somebody signed in.
+	 * @var Method|null
+	 */
+	private ?Method $method = null;
 
 	/**
 	 * The kinds of entry.
@@ -186,6 +194,16 @@ final class Log {
 	 */
 	public function via(): Via {
 		return $this->via ??= new Via( $this );
+	}
+
+	/**
+	 * How somebody signed in.
+	 *
+	 * @return Method
+	 * @since 1.0.0
+	 */
+	public function method(): Method {
+		return $this->method ??= new Method( $this );
 	}
 
 	/**

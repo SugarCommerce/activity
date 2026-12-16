@@ -101,7 +101,7 @@ The first that holds answers.
 
 | Signal | Holds when |
 |---|---|
-| `rest` | a REST request -- its answer may be routes by how they begin, first match wins, `*` for any other |
+| `rest` | a REST request -- its answer may be routes by how they begin, in any case as WordPress finds them, first match wins, `*` for any other |
 | `job` | an Action Scheduler job is running (after `listen()`) |
 | `cron` | `wp_doing_cron()` |
 | `cli` | WP-CLI |

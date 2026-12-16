@@ -36,6 +36,12 @@ final class ViaTest extends TestCase {
 		$this->assertSame( 'system', $via->current() );
 	}
 
+	public function test_a_rest_route_typed_in_capitals_is_the_same_route(): void {
+		$this->log->via()->rest_started( null, null, new WP_REST_Request( 'POST', '/TEST/v1/Orders' ) );
+
+		$this->assertSame( 'rest', $this->log->via()->current() );
+	}
+
 	public function test_the_first_signal_that_holds_answers_in_the_plugins_order(): void {
 		$GLOBALS['activity_admin'] = true;
 		add_filter( 'wp_doing_cron', '__return_true' );

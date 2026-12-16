@@ -306,7 +306,8 @@ final class Via {
 			$route = 'rest' === $signal ? $this->route() : '';
 
 			foreach ( $answer as $start => $via ) {
-				if ( '*' !== $start && '' !== $route && str_starts_with( $route, (string) $start ) ) {
+				// WordPress finds a route whatever the case it is typed in.
+				if ( '*' !== $start && '' !== $route && 0 === stripos( $route, (string) $start ) ) {
 					return (string) $via;
 				}
 			}

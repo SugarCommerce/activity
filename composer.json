@@ -3,7 +3,7 @@
   "description": "An audit trail for WordPress plugins: who changed what, and how.",
   "type": "library",
   "license": "GPL-2.0-or-later",
-  "homepage": "https://github.com/sugarcommerce/activity",
+  "homepage": "https://github.com/SugarCommerce/activity",
   "authors": [
     {
       "name": "David Sherlock",
@@ -74,7 +74,7 @@
     "format:check": "phpcs --standard=phpcs-format.xml.dist"
   },
   "support": {
-    "issues": "https://github.com/sugarcommerce/activity/issues",
-    "source": "https://github.com/sugarcommerce/activity"
+    "issues": "https://github.com/SugarCommerce/activity/issues",
+    "source": "https://github.com/SugarCommerce/activity"
   }
 }

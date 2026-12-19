@@ -1,6 +1,6 @@
 {
   "name": "sugarcommerce/activity",
-  "description": "An audit trail for a WordPress plugin -- where a change came from, which kinds are written, how long they are kept, and what a settings save or a table write changed -- with the table left to the plugin.",
+  "description": "An audit trail for WordPress plugins: who changed what, and how.",
   "type": "library",
   "license": "GPL-2.0-or-later",
   "homepage": "https://github.com/sugarcommerce/activity",

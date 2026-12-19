@@ -21,7 +21,7 @@ namespace SugarCommerce\Activity;
  * `object_type`, `object_id`, `content`, `user_id` and `via`, and whatever
  * else the plugin handed Log::record() -- and `sweep()` removes what is past
  * its time, a bounded batch at a time, so a first run on a big table never
- * holds a lock for a minute. A table on sugarcommerce/data has that in one
+ * holds a lock for a minute. A table on sugarcommerce/custom-tables has that in one
  * line: its query's own `sweep()`.
  *
  * @since 1.0.0

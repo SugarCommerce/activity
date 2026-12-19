@@ -88,7 +88,7 @@ The library never touches storage. A store implements `Store`:
 | `add( $entry )` | keep `type`, `object_type`, `object_id`, `content`, `user_id`, `via` and any column of yours handed to `record()`; the id, or 0 |
 | `sweep( $before, $keep, $limit )` | remove at most `$limit` entries dated before `$before` (UTC) whose type is not in `$keep`; how many went |
 
-A table on sugarcommerce/data has `sweep()` already: `$query->sweep( 'date_created', $before, [], [ 'type' => $keep ], $limit )`.
+A table on sugarcommerce/custom-tables has `sweep()` already: `$query->sweep( 'date_created', $before, [], [ 'type' => $keep ], $limit )`.
 `Log` takes `[ 'add' => callable, 'sweep' => callable ]` in place of a store,
 and either may be left out -- a plugin that writes its own rows and wants
 only the way in and retention gives `sweep` alone. `Stores\Memory` keeps
@@ -174,7 +174,7 @@ and keeps it scheduled from `admin_init`; `schedule()` and `unschedule()`
 are for activation and deactivation. A hooked run that stops with a full
 batch behind it runs again in a minute.
 
-The clear-out is [sugarcommerce/data](https://github.com/sugarcommerce/data)'s
+The clear-out is [sugarcommerce/custom-tables](https://github.com/sugarcommerce/custom-tables)'s
 `Retention`, with the trail as one table of it whose sweep is the store's:
 a plugin that keeps other tables for so many days registers them there, and
 they are cleared out the same way.
@@ -280,7 +280,7 @@ listeners of your own on the same writes.
 
 * PHP 8.3 or later
 * WordPress 7.2 or later
-* [sugarcommerce/data](https://github.com/sugarcommerce/data), for `Retention`
+* [sugarcommerce/custom-tables](https://github.com/sugarcommerce/custom-tables), for `Retention`
 
 ## License
 

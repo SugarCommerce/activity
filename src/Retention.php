@@ -12,12 +12,12 @@ declare( strict_types=1 );
 
 namespace SugarCommerce\Activity;
 
-use SugarCommerce\Data\Retention as Tables;
+use SugarCommerce\CustomTables\Retention as Tables;
 
 /**
  * Entries older than so many days cleared out, a bounded batch at a time.
  *
- * The trail's settings over sugarcommerce/data's Retention, as one table
+ * The trail's settings over sugarcommerce/custom-tables's Retention, as one table
  * whose sweep is the store's: the batches, the limit, the budget, the hold
  * and the daily job are that registry's, so a trail is cleared out the way
  * every other table is.
